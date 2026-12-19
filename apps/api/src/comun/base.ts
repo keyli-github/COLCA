@@ -33,7 +33,7 @@ export class Base implements OnModuleDestroy {
       // «true» limita los valores a esta transacción: la conexión vuelve limpia al grupo.
       await t.$queryRaw`SELECT set_config('app.usuario_id', ${usuarioId}, true), set_config('app.negocio_id', ${negocioId}, true)`;
       return hacer(t);
-    });
+    }, { maxWait: 10_000, timeout: 15_000 });
   }
 
   async onModuleDestroy() {

@@ -48,7 +48,7 @@ describe('recorrido mínimo', () => {
     expect(yo.body.negocios).toMatchObject([{ nombre: 'Bodega de prueba', rol: 'dueno', metodos: ['efectivo', 'yape'] }]);
     const p = datosProducto();
     await agente.post(productos).send(p).expect(200);
-    expect((await agente.get(productos).expect(200)).body).toEqual([{ ...p, codigoBarras: null }]);
+    expect((await agente.get(productos).expect(200)).body).toEqual([{ ...p, codigoBarras: null, categoria: null, stockMil: 0, stockMinMil: 0, activo: true }]);
   });
 
   it('salir cierra la sesión también en el servidor', async () => {

@@ -24,5 +24,5 @@ export function useEnvio(enviar: (datos: FormData) => Promise<void>) {
       setEnviando(false);
     }
   }
-  return { alEnviar, enviando, error };
+  return { alEnviar, enviando, error, limpiarError: () => setError(null) };
 }

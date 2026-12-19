@@ -48,6 +48,16 @@ export function Opcion({ children, ...resto }: ComponentProps<'input'> & { type:
   );
 }
 
-export function Aviso({ children }: { children: ReactNode }) {
-  return <p role="alert" className="rounded-control bg-error-suave px-4 py-3 text-error">{children}</p>;
+const TONO = {
+  bien: 'bg-bien-suave text-bien',
+  atencion: 'bg-atencion-suave text-atencion',
+  error: 'bg-error-suave text-error',
+};
+/** Los errores interrumpen al lector de pantalla; los demás esperan su turno. */
+export function Aviso({ tono = 'error', children }: { tono?: keyof typeof TONO; children: ReactNode }) {
+  return <div role={tono === 'error' ? 'alert' : 'status'} className={`rounded-control px-4 py-3 ${TONO[tono]}`}>{children}</div>;
+}
+
+export function Etiqueta({ tono, children }: { tono: keyof typeof TONO; children: ReactNode }) {
+  return <span className={`rounded-full px-2.5 py-1 text-sm font-medium whitespace-nowrap ${TONO[tono]}`}>{children}</span>;
 }

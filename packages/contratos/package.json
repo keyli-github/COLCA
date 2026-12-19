@@ -15,6 +15,7 @@
     "tipos": "tsc --noEmit"
   },
   "dependencies": {
+    "@colca/reglas": "workspace:*",
     "zod": "4.6.7"
   }
 }
