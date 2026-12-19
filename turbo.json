@@ -1,0 +1,10 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "globalEnv": ["COLCA_*", "DATABASE_URL", "DATABASE_URL_DUENO", "DATABASE_URL_PRUEBA", "DATABASE_URL_PRUEBA_DUENO", "API_URL", "DEV_LOGIN", "NODE_ENV"],
+  "tasks": {
+    "build": { "dependsOn": ["^build"], "outputs": ["dist/**", ".next/**", "!.next/cache/**", "!.next/dev/**"] },
+    "tipos": { "dependsOn": ["^build"] },
+    "test": { "dependsOn": ["^build"], "cache": false },
+    "dev": { "dependsOn": ["^build"], "cache": false, "persistent": true }
+  }
+}

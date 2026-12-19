@@ -1,0 +1,91 @@
+// Las tablas se crean con las migraciones SQL, que además llevan la seguridad por fila.
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generado/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Usuario {
+  id       String    @id @db.Uuid
+  correo   String    @unique
+  creado   DateTime  @default(now()) @db.Timestamptz(3)
+  sesiones Sesion[]
+  miembros Miembro[]
+
+  @@map("usuarios")
+}
+
+// Solo se guarda el SHA-256 del token de la cookie.
+model Sesion {
+  huella    String   @id
+  usuarioId String   @map("usuario_id") @db.Uuid
+  vence     DateTime @db.Timestamptz(3)
+  creada    DateTime @default(now()) @db.Timestamptz(3)
+  usuario   Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId])
+  @@map("sesiones")
+}
+
+model Negocio {
+  id        String     @id @db.Uuid
+  nombre    String
+  ciudad    String?
+  rubro     String
+  modo      String
+  metodos   String[]
+  creado    DateTime   @default(now()) @db.Timestamptz(3)
+  miembros  Miembro[]
+  locales   Local[]
+  productos Producto[]
+
+  @@map("negocios")
+}
+
+model Miembro {
+  negocioId String   @map("negocio_id") @db.Uuid
+  usuarioId String   @map("usuario_id") @db.Uuid
+  rol       String
+  creado    DateTime @default(now()) @db.Timestamptz(3)
+  negocio   Negocio  @relation(fields: [negocioId], references: [id])
+  usuario   Usuario  @relation(fields: [usuarioId], references: [id])
+
+  @@id([negocioId, usuarioId])
+  @@index([usuarioId])
+  @@map("miembros")
+}
+
+// Cada negocio empieza con un local. Las ventas, la caja y el stock se guardarán por local.
+model Local {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocioId String   @map("negocio_id") @db.Uuid
+  nombre    String
+  creado    DateTime @default(now()) @db.Timestamptz(3)
+  negocio   Negocio  @relation(fields: [negocioId], references: [id])
+
+  @@unique([negocioId, id])
+  @@map("locales")
+}
+
+model Producto {
+  id           String   @id @db.Uuid
+  negocioId    String   @map("negocio_id") @db.Uuid
+  nombre       String
+  nombreNorm   String   @map("nombre_norm")
+  codigoBarras String?  @map("codigo_barras")
+  unidad       String
+  precioC      Int      @map("precio_c")
+  costoC       Int?     @map("costo_c")
+  creado       DateTime @default(now()) @db.Timestamptz(3)
+  actualizado  DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+  negocio      Negocio  @relation(fields: [negocioId], references: [id])
+
+  @@unique([negocioId, id])
+  @@unique([negocioId, nombreNorm])
+  @@unique([negocioId, codigoBarras])
+  @@map("productos")
+}

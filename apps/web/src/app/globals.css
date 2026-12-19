@@ -1,0 +1,29 @@
+@import 'tailwindcss';
+
+/* Colores de Colca. Las pantallas usan estos nombres; ninguna define colores propios. */
+@theme {
+  --color-*: initial;
+  --color-primario: #0b63f6;
+  --color-primario-fuerte: #084fc7;
+  --color-primario-suave: #e3edff;
+  --color-detalle: #528fff;
+  --color-fondo: #f3f7ff;
+  --color-tarjeta: #ffffff;
+  --color-borde: #dde5f2;
+  --color-control: #7d8aa5;
+  --color-texto: #0e1830;
+  --color-suave: #55607a;
+  --color-error: #b3261e;
+  --color-error-suave: #fdecea;
+  --font-sans: var(--letra-texto), system-ui, sans-serif;
+  --font-titulo: var(--letra-titulo), system-ui, sans-serif;
+  --radius-control: 12px;
+  --radius-tarjeta: 16px;
+}
+
+@layer base {
+  html { color-scheme: light; }
+  body { @apply bg-fondo text-texto; }
+  h1, h2 { @apply font-titulo font-semibold; text-wrap: balance; }
+  :focus-visible { outline: 3px solid var(--color-detalle); outline-offset: 2px; }
+}

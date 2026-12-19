@@ -1,0 +1,51 @@
+name: Pruebas
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: local
+        ports: ['5544:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # Claves de una base que solo existe durante esta prueba.
+      COLCA_BD_EXTERNA: '1'
+      DATABASE_URL: postgresql://colca_app:local@localhost:5544/colca
+      DATABASE_URL_DUENO: postgresql://postgres:local@localhost:5544/colca
+      DATABASE_URL_PRUEBA: postgresql://colca_app:local@localhost:5544/colca_prueba
+      DATABASE_URL_PRUEBA_DUENO: postgresql://postgres:local@localhost:5544/colca_prueba
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm install --global "$(node -p "require('./package.json').packageManager")"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @colca/web exec playwright install --with-deps chromium
+      - run: pnpm verificar
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: navegador
+          path: |
+            apps/web/playwright-report
+            apps/web/test-results
+          if-no-files-found: ignore
+          retention-days: 7

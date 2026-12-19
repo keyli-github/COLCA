@@ -1,0 +1,16 @@
+packages:
+  - apps/*
+  - packages/*
+saveExact: true
+# Únicos paquetes que pueden ejecutar código al instalarse.
+allowBuilds:
+  '@embedded-postgres/windows-x64': true
+  '@embedded-postgres/linux-x64': true
+  '@embedded-postgres/darwin-arm64': true
+  '@embedded-postgres/darwin-x64': true
+  '@prisma/engines': true
+  prisma: true
+  '@prisma/client': true
+  esbuild: true
+  sharp: true
+  '@swc/core': false

@@ -1,0 +1,3 @@
+#!/bin/sh
+# No deja subir código con pruebas en rojo.
+pnpm verificar
