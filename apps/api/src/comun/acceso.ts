@@ -20,7 +20,8 @@ type Peticion = Request & { persona?: Persona; acceso?: Acceso };
 const PUBLICA = 'colca:publica';
 const PERMISO = 'colca:permiso';
 export const Publica = () => SetMetadata(PUBLICA, true);
-export const Permiso = (accion: Accion) => SetMetadata(PERMISO, accion);
+/** Basta con tener uno de los permisos. */
+export const Permiso = (...acciones: [Accion, ...Accion[]]) => SetMetadata(PERMISO, acciones);
 
 export const LaPersona = createParamDecorator((_: unknown, c: ExecutionContext) => c.switchToHttp().getRequest<Peticion>().persona!);
 export const ElAcceso = createParamDecorator((_: unknown, c: ExecutionContext) => c.switchToHttp().getRequest<Peticion>().acceso!);
@@ -53,10 +54,10 @@ export class Portero implements CanActivate {
       t.miembro.findUnique({ where: { negocioId_usuarioId: { negocioId: id.data, usuarioId: persona.id } } }));
     if (!miembro) throw noExiste();
 
-    const accion = this.reflector.getAllAndOverride<Accion | undefined>(PERMISO, donde);
-    if (!accion) throw new InternalServerErrorException('Falta declarar el permiso de esta ruta.');
+    const acciones = this.reflector.getAllAndOverride<Accion[] | undefined>(PERMISO, donde);
+    if (!acciones) throw new InternalServerErrorException('Falta declarar el permiso de esta ruta.');
     const rol = miembro.rol as Rol;
-    if (!puede(rol, accion)) throw new ForbiddenException('Tu rol no permite hacer esto.');
+    if (!acciones.some((accion) => puede(rol, accion))) throw new ForbiddenException('Tu rol no permite hacer esto.');
     peticion.acceso = { usuarioId: persona.id, negocioId: id.data, rol };
     return true;
   }

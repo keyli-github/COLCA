@@ -16,10 +16,10 @@ function ConfigurarNegocio() {
   // El mismo id en cada intento: si la respuesta se pierde y se reenvía, no se crean dos negocios.
   const [id] = useState(() => crypto.randomUUID());
   const { alEnviar, enviando, error } = useEnvio(async (f) => {
-    await api<Negocio>('/negocios', {
+    await api<Negocio>('/negocios', { metodo: 'POST', datos: {
       id, nombre: f.get('nombre'), ciudad: f.get('ciudad') || null, rubro: f.get('rubro'), modo: f.get('modo'), metodos: f.getAll('metodos'),
-    });
-    router.replace('/inventario');
+    } });
+    router.replace('/vender');
   });
   return (
     <Centro>

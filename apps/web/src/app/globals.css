@@ -13,6 +13,10 @@
   --color-control: #7d8aa5;
   --color-texto: #0e1830;
   --color-suave: #55607a;
+  --color-bien: #17683a;
+  --color-bien-suave: #e3f5e9;
+  --color-atencion: #7a4a00;
+  --color-atencion-suave: #fff3dc;
   --color-error: #b3261e;
   --color-error-suave: #fdecea;
   --font-sans: var(--letra-texto), system-ui, sans-serif;
@@ -25,5 +29,7 @@
   html { color-scheme: light; }
   body { @apply bg-fondo text-texto; }
   h1, h2 { @apply font-titulo font-semibold; text-wrap: balance; }
+  dialog { color: inherit; }
+  dialog::backdrop { background: rgb(14 24 48 / 0.45); }
   :focus-visible { outline: 3px solid var(--color-detalle); outline-offset: 2px; }
 }

@@ -16,6 +16,12 @@ model Usuario {
   sesiones Sesion[]
   miembros Miembro[]
 
+  ventas              Venta[]           @relation("vendedor")
+  ventasAnuladas      Venta[]           @relation("anulador")
+  movimientos         MovimientoStock[]
+  revisiones          Revision[]        @relation("autor")
+  revisionesResueltas Revision[]        @relation("revisor")
+
   @@map("usuarios")
 }
 
@@ -43,6 +49,10 @@ model Negocio {
   locales   Local[]
   productos Producto[]
 
+  existencias Existencia[]
+  ventas      Venta[]
+  revisiones  Revision[]
+
   @@map("negocios")
 }
 
@@ -67,6 +77,10 @@ model Local {
   creado    DateTime @default(now()) @db.Timestamptz(3)
   negocio   Negocio  @relation(fields: [negocioId], references: [id])
 
+  existencias Existencia[]
+  ventas      Venta[]
+  movimientos MovimientoStock[]
+
   @@unique([negocioId, id])
   @@map("locales")
 }
@@ -80,12 +94,129 @@ model Producto {
   unidad       String
   precioC      Int      @map("precio_c")
   costoC       Int?     @map("costo_c")
+  categoria    String?
+  stockMinMil  Int      @default(0) @map("stock_min_mil")
+  activo       Boolean  @default(true)
   creado       DateTime @default(now()) @db.Timestamptz(3)
   actualizado  DateTime @default(now()) @updatedAt @db.Timestamptz(3)
   negocio      Negocio  @relation(fields: [negocioId], references: [id])
+  existencias  Existencia[]
+  movimientos  MovimientoStock[]
+  vendido      VentaItem[]
 
   @@unique([negocioId, id])
   @@unique([negocioId, nombreNorm])
   @@unique([negocioId, codigoBarras])
   @@map("productos")
+}
+
+model Existencia {
+  negocioId  String   @map("negocio_id") @db.Uuid
+  localId    String   @map("local_id") @db.Uuid
+  productoId String   @map("producto_id") @db.Uuid
+  stockMil   Int      @default(0) @map("stock_mil")
+  negocio    Negocio  @relation(fields: [negocioId], references: [id])
+  local      Local    @relation(fields: [negocioId, localId], references: [negocioId, id])
+  producto   Producto @relation(fields: [negocioId, productoId], references: [negocioId, id])
+
+  @@id([localId, productoId])
+  @@index([negocioId, productoId])
+  @@map("existencias")
+}
+
+model Venta {
+  id              String    @id @db.Uuid
+  negocioId       String    @map("negocio_id") @db.Uuid
+  localId         String    @map("local_id") @db.Uuid
+  usuarioId       String    @map("usuario_id") @db.Uuid
+  dia             DateTime  @db.Date
+  hecha           DateTime  @db.Timestamptz(3)
+  creada          DateTime  @default(now()) @db.Timestamptz(3)
+  sinSenal        Boolean   @map("sin_senal")
+  totalC          Int       @map("total_c")
+  recibidoC       Int?      @map("recibido_c")
+  anulada         DateTime? @db.Timestamptz(3)
+  anuladaPor      String?   @map("anulada_por") @db.Uuid
+  motivoAnulacion String?   @map("motivo_anulacion")
+
+  negocio     Negocio           @relation(fields: [negocioId], references: [id])
+  local       Local             @relation(fields: [negocioId, localId], references: [negocioId, id])
+  usuario     Usuario           @relation("vendedor", fields: [usuarioId], references: [id])
+  anulador    Usuario?          @relation("anulador", fields: [anuladaPor], references: [id], onDelete: Restrict)
+  items       VentaItem[]
+  cobros      Cobro[]
+  movimientos MovimientoStock[]
+
+  @@unique([negocioId, id])
+  @@index([negocioId, dia, hecha])
+  @@map("ventas")
+}
+
+model VentaItem {
+  negocioId   String    @map("negocio_id") @db.Uuid
+  ventaId     String    @map("venta_id") @db.Uuid
+  n           Int
+  productoId  String?   @map("producto_id") @db.Uuid
+  nombre      String
+  unidad      String
+  cantidadMil Int       @map("cantidad_mil")
+  precioC     Int       @map("precio_c")
+  costoC      Int?      @map("costo_c")
+  subtotalC   Int       @map("subtotal_c")
+  venta       Venta     @relation(fields: [negocioId, ventaId], references: [negocioId, id])
+  producto    Producto? @relation(fields: [negocioId, productoId], references: [negocioId, id], onDelete: Restrict)
+
+  @@id([ventaId, n])
+  @@index([negocioId, productoId])
+  @@map("venta_items")
+}
+
+model Cobro {
+  negocioId String @map("negocio_id") @db.Uuid
+  ventaId   String @map("venta_id") @db.Uuid
+  metodo    String
+  montoC    Int    @map("monto_c")
+  venta     Venta  @relation(fields: [negocioId, ventaId], references: [negocioId, id])
+
+  @@id([ventaId, metodo])
+  @@map("cobros")
+}
+
+model MovimientoStock {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocioId   String   @map("negocio_id") @db.Uuid
+  localId     String   @map("local_id") @db.Uuid
+  productoId  String   @map("producto_id") @db.Uuid
+  tipo        String
+  cantidadMil Int      @map("cantidad_mil")
+  motivo      String?
+  ventaId     String?  @map("venta_id") @db.Uuid
+  usuarioId   String   @map("usuario_id") @db.Uuid
+  creado      DateTime @default(now()) @db.Timestamptz(3)
+  local       Local    @relation(fields: [negocioId, localId], references: [negocioId, id])
+  producto    Producto @relation(fields: [negocioId, productoId], references: [negocioId, id])
+  venta       Venta?   @relation(fields: [negocioId, ventaId], references: [negocioId, id], onDelete: Restrict)
+  usuario     Usuario  @relation(fields: [usuarioId], references: [id])
+
+  @@index([negocioId, productoId, creado])
+  @@map("movimientos_stock")
+}
+
+model Revision {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  negocioId   String    @map("negocio_id") @db.Uuid
+  ventaId     String    @map("venta_id") @db.Uuid
+  motivo      String
+  detalle     Json
+  usuarioId   String    @map("usuario_id") @db.Uuid
+  creada      DateTime  @default(now()) @db.Timestamptz(3)
+  resuelta    DateTime? @db.Timestamptz(3)
+  resueltaPor String?   @map("resuelta_por") @db.Uuid
+  negocio     Negocio   @relation(fields: [negocioId], references: [id])
+  usuario     Usuario   @relation("autor", fields: [usuarioId], references: [id])
+  revisor     Usuario?  @relation("revisor", fields: [resueltaPor], references: [id], onDelete: Restrict)
+
+  @@unique([negocioId, ventaId, motivo])
+  @@index([negocioId, resuelta, creada])
+  @@map("revisiones")
 }

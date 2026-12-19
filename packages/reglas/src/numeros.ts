@@ -47,3 +47,8 @@ export function soles(centimos: number): string {
   const entera = String(Math.floor(s / 100)).replace(/\B(?=(\d{3})+$)/g, ',');
   return `${centimos < 0 ? '-' : ''}S/ ${entera}.${String(s % 100).padStart(2, '0')}`;
 }
+
+const UNIDAD = { u: 'und', kg: 'kg', l: 'L' } as const;
+
+/** 1500, kg → 1.5 kg */
+export const cantidad = (milesimas: number, unidad: keyof typeof UNIDAD): string => `${milesimas / 1000} ${UNIDAD[unidad]}`;
